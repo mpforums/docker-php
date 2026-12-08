@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     libgmp-dev \
     libpq-dev \
     lua5.1 \
+    liblua5.1-0-dev \
     imagemagick \
     $PHPIZE_DEPS \
     && rm -rf /var/lib/apt/lists/*
@@ -50,6 +51,10 @@ RUN set -eux; \
     \
     pecl_install redis; \
     docker-php-ext-enable redis; \
+    \
+    # LuaSandbox for MediaWiki Scribunto
+    pecl_install luasandbox; \
+    docker-php-ext-enable luasandbox; \
     \
     # install xdebug but leave it off by default (configured in entrypoint)
     pecl_install xdebug; \
