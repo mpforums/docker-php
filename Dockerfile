@@ -1,4 +1,4 @@
-FROM php:8.3-fpm-alpine
+FROM php:8.5-fpm-alpine
 COPY --chmod=0755 entrypoint.sh /entrypoint.sh
 
 # ---- runtime dependencies ----
@@ -12,6 +12,7 @@ RUN apk add --no-cache \
     libxml2 \
     libzip \
     lua5.1 \
+    lua5.1-libs \
     postgresql-libs \
     zip \
     unzip
@@ -28,12 +29,14 @@ RUN set -eux; \
         libpng-dev \
         libxml2-dev \
         libzip-dev \
+        lua5.1-dev \
         postgresql-dev; \
     \
     docker-php-ext-configure gd \
         --with-freetype \
         --with-jpeg; \
     \
+    # OPcache is built into PHP 8.5 and is no longer installed as an extension.
     docker-php-ext-install -j"$(nproc)" \
         mysqli \
         pdo_mysql \
@@ -42,7 +45,6 @@ RUN set -eux; \
         gd \
         zip \
         intl \
-        opcache \
         exif \
         gmp; \
     \
@@ -57,6 +59,10 @@ RUN set -eux; \
     \
     pecl_install redis; \
     docker-php-ext-enable redis; \
+    \
+    # LuaSandbox for MediaWiki Scribunto (4.1.3+ supports PHP 8.5)
+    pecl_install luasandbox; \
+    docker-php-ext-enable luasandbox; \
     \
     pecl_install xdebug; \
     docker-php-ext-enable xdebug; \
