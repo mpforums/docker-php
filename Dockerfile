@@ -1,4 +1,4 @@
-FROM php:8.3-fpm
+FROM php:8.5-fpm
 
 COPY --chmod=0755 entrypoint.sh /entrypoint.sh
 
@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y \
     libgmp-dev \
     libpq-dev \
     lua5.1 \
+    liblua5.1-0-dev \
     imagemagick \
     $PHPIZE_DEPS \
     && rm -rf /var/lib/apt/lists/*
@@ -25,6 +26,7 @@ RUN docker-php-ext-configure gd \
     --with-jpeg
 
 # ---- install core extensions required by IPB 4.7 ----
+# (OPcache is built into PHP 8.5 and is no longer installed as an extension.)
 RUN docker-php-ext-install -j$(nproc) \
     mysqli \
     pdo_mysql \
@@ -33,7 +35,6 @@ RUN docker-php-ext-install -j$(nproc) \
     gd \
     zip \
     intl \
-    opcache \
     exif \
     gmp
 
@@ -50,6 +51,10 @@ RUN set -eux; \
     \
     pecl_install redis; \
     docker-php-ext-enable redis; \
+    \
+    # LuaSandbox for MediaWiki Scribunto (4.1.3+ supports PHP 8.5)
+    pecl_install luasandbox; \
+    docker-php-ext-enable luasandbox; \
     \
     # install xdebug but leave it off by default (configured in entrypoint)
     pecl_install xdebug; \
