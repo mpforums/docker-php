@@ -12,6 +12,7 @@ RUN apk add --no-cache \
     libxml2 \
     libzip \
     lua5.1 \
+    lua5.1-libs \
     postgresql-libs \
     zip \
     unzip
@@ -28,6 +29,7 @@ RUN set -eux; \
         libpng-dev \
         libxml2-dev \
         libzip-dev \
+        lua5.1-dev \
         postgresql-dev; \
     \
     docker-php-ext-configure gd \
@@ -57,6 +59,10 @@ RUN set -eux; \
     \
     pecl_install redis; \
     docker-php-ext-enable redis; \
+    \
+    # LuaSandbox for MediaWiki Scribunto
+    pecl_install luasandbox; \
+    docker-php-ext-enable luasandbox; \
     \
     pecl_install xdebug; \
     docker-php-ext-enable xdebug; \
